@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RindeCompras AR</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding-bottom: 70px; }
+    .trial-banner { background: #1e3a8a; color: #dbeafe; padding: 8px 14px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3b82f6; }
+    .btn-activate-sm { background: #fde047; color: #0f172a; border: none; padding: 5px 10px; border-radius: 6px; font-weight: 800; font-size: 0.75rem; cursor: pointer; }
+    .header { background: #0c4a6e; padding: 14px 16px; border-bottom: 2px solid #38bdf8; position: sticky; top: 0; z-index: 40; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 1.05rem; font-weight: 800; color: #7dd3fc; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .tab-btn { background: #0369a1; color: #e0f2fe; border: none; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; font-weight: 800; }
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card { background: #1e293b; border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
+    .card h3 { margin: 0 0 10px; font-size: 0.98rem; color: #38bdf8; }
+    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 0.95rem; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; }
+    .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #0284c7; color: #fff; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+    .btn-wa { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #16a34a; color: #fff; font-weight: 800; font-size: 0.95rem; cursor: pointer; margin-top: 8px; }
+    .btn-sm { padding: 7px 11px; border: none; border-radius: 8px; background: #334155; color: #fff; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+    .summary-box { background: #0f172a; padding: 12px; border-radius: 10px; border: 1px solid #0284c7; margin-top: 10px; }
+    .big-num { font-size: 1.4rem; font-weight: 800; color: #38bdf8; }
+    .rate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .rate-card { background: #0f172a; padding: 10px; border-radius: 10px; border: 1px solid #334155; }
+    .hidden { display: none !important; }
+    .lock-screen { position: fixed; inset: 0; background: #0f172a; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .dev-badge { background: #0f172a; border: 1px dashed #38bdf8; padding: 10px; border-radius: 10px; font-family: monospace; font-size: 1.15rem; font-weight: 800; color: #7dd3fc; margin: 8px 0; }
+  </style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="card" style="width:100%;max-width:420px;text-align:center;">
+      <h2 id="lockTitle" style="color:#38bdf8;margin:0 0 6px;">🔒 Activación de Licencia</h2>
+      <p style="color:#cbd5e1;font-size:0.88rem;margin:0 0 8px;"><strong>RindeCompras AR</strong><br>1. Envía tu código único por WhatsApp:</p>
+      <div class="dev-badge" id="deviceIdDisplay">DEV-000000</div>
+      <button class="btn-wa" onclick="pedirActivacionWhatsApp()">📲 Solicitar Activación por WhatsApp</button>
+      <div style="font-size:0.8rem;color:#94a3b8;margin:8px 0 12px;">WhatsApp Ventas: <strong style="color:#7dd3fc;">+58 414-8484882</strong></div>
+      <div class="row">
+        <input type="text" id="licenseInput" placeholder="Pega tu clave aquí..." />
+        <button class="btn-sm" style="height:44px;" onclick="pegarClave()">📋 Pegar</button>
+      </div>
+      <button class="btn-primary" onclick="activarLicencia()">✅ Activar Aplicación</button>
+      <button id="btnVolverPrueba" class="btn-sm hidden" style="margin-top:10px;background:transparent;color:#94a3b8;text-decoration:underline;" onclick="cerrarModalActivacion()">← Volver a mi prueba gratuita</button>
+    </div>
+  </div>
+
+  <div id="trialBanner" class="trial-banner hidden">
+    <span id="trialText">🎁 Prueba gratis activa</span>
+    <button class="btn-activate-sm" onclick="abrirModalActivacion()">🔑 Activar</button>
+  </div>
+
+  <div class="header">
+    <div class="header-top">
+      <span class="brand">🇦🇷 RindeCompras AR</span>
+      <button class="btn-sm" onclick="actualizarCotizaciones(true)">↻ Dólar Vivo</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn1" onclick="verTab(1)">🧾 Cuotas/Presu</button>
+      <button class="tab-btn" id="tabBtn2" onclick="verTab(2)">🛒 Súper/Topes</button>
+      <button class="tab-btn" id="tabBtn3" onclick="verTab(3)">💱 Multidólar</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- TAB 1: PRESUPUESTADOR CONTADO VS CUOTAS -->
+    <div id="tab1">
+      <div class="card">
+        <h3>🧾 Presupuesto: Contado vs. Cuotas</h3>
+        <input type="text" id="pNombre" placeholder="Producto o servicio (ej. Mano de obra, Repuesto)" />
+        <div class="row">
+          <input type="number" id="pPrecio" step="0.01" placeholder="Precio lista ($ ARS)" />
+          <input type="number" id="pCant" value="1" min="1" placeholder="Cant." />
+        </div>
+        <button class="btn-primary" onclick="agregarPresu()">➕ Agregar al presupuesto</button>
+        <div id="listaPresu" style="margin-top:10px;"></div>
+        <div class="row" style="margin-top:10px;">
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">Dto. Contado/Transf (%)</label>
+            <input type="number" id="dtoContado" value="10" min="0" max="90" oninput="renderPresu()" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">Recargo Financiación (%)</label>
+            <input type="number" id="recargoCuotas" value="25" min="0" max="300" oninput="renderPresu()" />
+          </div>
+        </div>
+        <div class="summary-box" id="resumenPresu"></div>
+        <button class="btn-wa" onclick="enviarPresuWhatsApp()">📲 Enviar Presupuesto por WhatsApp</button>
+        <button class="btn-sm" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="limpiarPresu()">🗑️ Limpiar lista</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: VERIFICADOR SUPERMERCADO Y TOPES BANCARIOS -->
+    <div id="tab2" class="hidden">
+      <div class="card">
+        <h3>🛒 Changuito Súper + Tope Reintegro</h3>
+        <div class="row">
+          <input type="text" id="sNombre" placeholder="Producto (ej. Aceite, Yerba)" />
+          <input type="number" id="sPrecio" step="0.01" placeholder="Precio ($ ARS)" />
+        </div>
+        <button class="btn-primary" onclick="agregarSuper()">➕ Sumar al changuito</button>
+        <div id="listaSuper" style="margin-top:10px;"></div>
+        <div class="row" style="margin-top:10px;">
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">% Promo Banco/Billetera</label>
+            <input type="number" id="promoPct" value="30" min="0" max="100" oninput="renderSuper()" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">Tope Reintegro ($ ARS)</label>
+            <input type="number" id="promoTope" value="15000" min="0" oninput="renderSuper()" />
+          </div>
+        </div>
+        <div class="summary-box" id="resumenSuper"></div>
+        <button class="btn-sm" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="limpiarSuper()">🗑️ Vaciar changuito</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: CAMBISTA MULTIDOLAR EN VIVO -->
+    <div id="tab3" class="hidden">
+      <div class="card">
+        <h3>💱 Conversor Multidólar y Regional</h3>
+        <div class="row">
+          <input type="number" id="montoConv" value="100" step="0.01" oninput="renderConversor()" />
+          <select id="tipoConv" onchange="renderConversor()">
+            <option value="USD_ARS">Dólares (USD) → Pesos (ARS)</option>
+            <option value="ARS_USD">Pesos (ARS) → Dólares (USD)</option>
+          </select>
+        </div>
+        <div class="rate-grid" id="gridTasas"></div>
+        <p id="fechaTasas" style="font-size:0.75rem;color:#94a3b8;margin:10px 0 0;text-align:center;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
