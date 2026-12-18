@@ -32,9 +32,6 @@
     .lock-screen { position: fixed; inset: 0; background: #0f172a; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
     .dev-badge { background: #0f172a; border: 1px dashed #38bdf8; padding: 10px; border-radius: 10px; font-family: monospace; font-size: 1.15rem; font-weight: 800; color: #7dd3fc; margin: 8px 0; }
   </style>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
 </head>
 <body>
   <div id="lockScreen" class="lock-screen hidden">
@@ -71,7 +68,6 @@
   </div>
 
   <div class="container">
-    <!-- TAB 1: PRESUPUESTADOR CONTADO VS CUOTAS -->
     <div id="tab1">
       <div class="card">
         <h3>🧾 Presupuesto: Contado vs. Cuotas</h3>
@@ -98,15 +94,14 @@
       </div>
     </div>
 
-    <!-- TAB 2: VERIFICADOR SUPERMERCADO Y TOPES BANCARIOS -->
     <div id="tab2" class="hidden">
       <div class="card">
-        <h3>🛒 Changuito Súper + Tope Reintegro</h3>
+        <h3>🛒 Lista Súper + Tope Reintegro</h3>
         <div class="row">
           <input type="text" id="sNombre" placeholder="Producto (ej. Aceite, Yerba)" />
           <input type="number" id="sPrecio" step="0.01" placeholder="Precio ($ ARS)" />
         </div>
-        <button class="btn-primary" onclick="agregarSuper()">➕ Sumar al changuito</button>
+        <button class="btn-primary" onclick="agregarSuper()">➕ Sumar a la lista</button>
         <div id="listaSuper" style="margin-top:10px;"></div>
         <div class="row" style="margin-top:10px;">
           <div style="flex:1;">
@@ -119,11 +114,10 @@
           </div>
         </div>
         <div class="summary-box" id="resumenSuper"></div>
-        <button class="btn-sm" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="limpiarSuper()">🗑️ Vaciar changuito</button>
+        <button class="btn-sm" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="limpiarSuper()">🗑️ Vaciar lista</button>
       </div>
     </div>
 
-    <!-- TAB 3: CAMBISTA MULTIDOLAR EN VIVO -->
     <div id="tab3" class="hidden">
       <div class="card">
         <h3>💱 Conversor Multidólar y Regional</h3>

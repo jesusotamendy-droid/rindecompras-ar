@@ -170,7 +170,7 @@ function limpiarSuper() {
 }
 function renderSuper() {
   const cont = document.getElementById("listaSuper");
-  cont.innerHTML = superLista.length ? "" : '<p style="color:#64748b;font-size:0.85rem;text-align:center;">Changuito vacío.</p>';
+  cont.innerHTML = superLista.length ? "" : '<p style="color:#64748b;font-size:0.85rem;text-align:center;">Lista vacía.</p>';
   superLista.forEach((p, i) => {
     cont.innerHTML += `<div class="item"><span>${p.nombre}</span><div><strong>${fmtARS(p.precio)}</strong> <button class="btn-sm" style="background:#7f1d1d;margin-left:6px;" onclick="quitarSuper(${i})">✕</button></div></div>`;
   });
