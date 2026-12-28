@@ -1,0 +1,115 @@
+{
+  "communities": {
+    "0": [
+      "app",
+      "app_abrirmodalactivacion",
+      "app_cerrarmodalactivacion",
+      "app_estadopruebagratis",
+      "app_pegarclave",
+      "app_presu",
+      "app_superlista",
+      "app_tasas",
+      "app_vertab"
+    ],
+    "1": [
+      "app_actualizarcotizaciones",
+      "app_agregarpresu",
+      "app_calculardatospresu",
+      "app_enviarpresuwhatsapp",
+      "app_fmtars",
+      "app_limpiarpresu",
+      "app_quitarpresu",
+      "app_renderconversor",
+      "app_renderpresu"
+    ],
+    "2": [
+      "app_activarlicencia",
+      "app_firmarhmac",
+      "app_obtenerdeviceid",
+      "app_pediractivacionwhatsapp",
+      "app_validarclave",
+      "app_verificarlicencia"
+    ],
+    "3": [
+      "app_agregarsuper",
+      "app_limpiarsuper",
+      "app_quitarsuper",
+      "app_rendersuper"
+    ]
+  },
+  "cohesion": {
+    "0": 0.2222222222222222,
+    "1": 0.2777777777777778,
+    "2": 0.4,
+    "3": 0.5
+  },
+  "gods": [
+    {
+      "id": "app_renderpresu",
+      "label": "renderPresu()",
+      "degree": 7
+    },
+    {
+      "id": "app_fmtars",
+      "label": "fmtARS()",
+      "degree": 5
+    },
+    {
+      "id": "app_validarclave",
+      "label": "validarClave()",
+      "degree": 5
+    },
+    {
+      "id": "app_rendersuper",
+      "label": "renderSuper()",
+      "degree": 5
+    },
+    {
+      "id": "app_obtenerdeviceid",
+      "label": "obtenerDeviceId()",
+      "degree": 4
+    },
+    {
+      "id": "app_activarlicencia",
+      "label": "activarLicencia()",
+      "degree": 3
+    },
+    {
+      "id": "app_calculardatospresu",
+      "label": "calcularDatosPresu()",
+      "degree": 3
+    },
+    {
+      "id": "app_enviarpresuwhatsapp",
+      "label": "enviarPresuWhatsApp()",
+      "degree": 3
+    },
+    {
+      "id": "app_actualizarcotizaciones",
+      "label": "actualizarCotizaciones()",
+      "degree": 3
+    },
+    {
+      "id": "app_renderconversor",
+      "label": "renderConversor()",
+      "degree": 3
+    }
+  ],
+  "surprises": [
+    {
+      "source": "renderSuper()",
+      "target": "fmtARS()",
+      "source_files": [
+        "app.js",
+        "app.js"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 1 \u2192 community 3"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

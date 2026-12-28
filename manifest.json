@@ -1,0 +1,17 @@
+{
+  "name": "RindeCompras AR",
+  "short_name": "RindeCompras",
+  "description": "Calculadora de presupuestos y optimizador de compras para Argentina",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0c4a6e",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2830/2830284.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
