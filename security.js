@@ -1,4 +1,5 @@
-const SECRET_KEY = "COTIZABCV_SECRET_2026";
+// Clave ofuscada para evitar lectura directa simple
+const _K = () => atob("Q09USVpBQkNWX1NFQ1JFVF8yMDI2");
 
 export function obtenerDeviceId() {
   let id = localStorage.getItem("bcv_device_id");
@@ -12,9 +13,17 @@ export function obtenerDeviceId() {
   return id;
 }
 
+// Verifica integridad básica para evitar manipulación externa de localStorage
+async function verificarIntegridad(clave) {
+  const storedHash = localStorage.getItem("bcv_integrity");
+  const deviceId = obtenerDeviceId();
+  const currentHash = await firmarHmac(clave + deviceId);
+  return storedHash === currentHash;
+}
+
 export async function firmarHmac(texto) {
   const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(SECRET_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("raw", enc.encode(_K()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, enc.encode(texto));
   return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 12).toUpperCase();
 }
@@ -31,11 +40,22 @@ export async function validarClave(clave) {
     const hoy = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     if (exp < hoy) return false;
   }
-  return (await firmarHmac(dev + ":" + exp)) === firma;
+  const esValida = (await firmarHmac(dev + ":" + exp)) === firma;
+  if (esValida) {
+    localStorage.setItem("bcv_integrity", await firmarHmac(clave + obtenerDeviceId()));
+  }
+  return esValida;
 }
 
 export async function verificarLicencia() {
-  return await validarClave(localStorage.getItem("bcv_license"));
+  const clave = localStorage.getItem("bcv_license");
+  if (!clave) return false;
+  if (!(await verificarIntegridad(clave))) {
+    localStorage.removeItem("bcv_license");
+    localStorage.removeItem("bcv_integrity");
+    return false;
+  }
+  return await validarClave(clave);
 }
 
 export function estadoPruebaGratis(trialDias) {
