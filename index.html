@@ -1,35 +1,123 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>RindeCompras AR</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-512.png"><style>:root{--bg:#0b1120;--card:#131c31;--c2:#1a2642;--acc:#10b981;--b2:#3b82f6;--txt:#f8fafc;--mut:#94a3b8;--brd:#263554}*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}body{background:var(--bg);color:var(--txt);padding-bottom:36px}.top{background:#0f172a;padding:14px 16px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}.bdg{background:#10b98122;color:#34d399;border:1px solid #10b98166;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer}.wrap{max-width:520px;margin:0 auto;padding:14px}.tk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.tb{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:9px 6px;text-align:center}.tb span{display:block;font-size:11px;color:var(--mut);font-weight:700}.tb strong{display:block;font-size:15px;color:#34d399;margin-top:2px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);padding:5px;border-radius:14px;border:1px solid var(--brd);margin-bottom:14px}.tbtn{background:none;border:none;color:var(--mut);padding:10px 4px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}.tbtn.on{background:var(--b2);color:#fff}.pnl{display:none}.pnl.on{display:block}.crd{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:16px;margin-bottom:14px}h3{font-size:16px;margin-bottom:10px}.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px;font-weight:600}input,select{width:100%;background:var(--c2);border:1px solid var(--brd);color:var(--txt);padding:11px;border-radius:11px;font-size:15px}.btn{width:100%;padding:12px;border:none;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px;color:#fff}.bg{background:#059669}.bb{background:#2563eb}.bgh{background:var(--c2);color:var(--mut);border:1px solid var(--brd)}.res{background:#10b98118;border:1px solid #34d39955;border-radius:12px;padding:12px;margin-top:12px}.rl{display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px}.rb{font-size:16px;font-weight:800;color:#34d399;border-top:1px solid var(--brd);padding-top:8px;margin-top:6px}ul{list-style:none;margin-top:10px}li{background:var(--c2);padding:10px 12px;border-radius:10px;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px}.del{background:#ef444422;color:#f87171;border:1px solid #ef444455;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer}.tst{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#10b981;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;display:none;z-index:120}.mbg{display:none;position:fixed;inset:0;background:#020617dd;z-index:99;align-items:center;justify-content:center;padding:16px}.mbg.on{display:flex}.mdl{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:20px;width:100%;max-width:380px;text-align:center}.cod{background:var(--c2);border:1px dashed var(--acc);padding:9px;border-radius:9px;font-family:monospace;font-size:18px;font-weight:800;color:#34d399;margin:10px 0}</style></head><body>
-<div class="top"><strong>🇦🇷 RindeCompras AR</strong><button class="bdg" id="bdg" onclick="mOpen(1)">🎁 Prueba Gratis</button></div>
-<div class="wrap">
-<div class="tk"><div class="tb"><span>Oficial</span><strong id="r-of">$1.050</strong></div><div class="tb"><span>Blue</span><strong id="r-bl">$1.220</strong></div><div class="tb"><span>MEP</span><strong id="r-mp">$1.180</strong></div><div class="tb"><span>CCL</span><strong id="r-cc">$1.195</strong></div><div class="tb"><span>Tarjeta</span><strong id="r-tj">$1.680</strong></div><div class="tb" onclick="getRates()" style="cursor:pointer"><span>En Vivo</span><strong>↻ Act.</strong></div></div>
-<div class="tabs"><button class="tbtn on" onclick="tab('c',this)">🧾 Cuotas</button><button class="tbtn" onclick="tab('s',this)">🛒 Súper/Topes</button><button class="tbtn" onclick="tab('d',this)">💱 Multidólar</button></div>
-<div id="p-c" class="pnl on"><div class="crd"><h3>🧾 Simulador: Contado vs. Cuotas</h3><div><label>Producto (opcional)</label><input type="text" id="cn" placeholder="Ej: Heladera / Zapatillas"></div><div class="r2"><div><label>Precio Lista ($)</label><input type="number" id="cp" placeholder="150000" oninput="cCuo()"></div><div><label>Cuotas</label><select id="cc" onchange="cCuo()"><option>1</option><option>3</option><option selected>6</option><option>9</option><option>12</option><option>18</option></select></div></div><div class="r2"><div><label>Dto. Contado (%)</label><input type="number" id="cd" value="10" oninput="cCuo()"></div><div><label>Inflación Mensual (%)</label><input type="number" id="ci" value="3.5" step="0.1" oninput="cCuo()"></div></div><div class="res"><div class="rl"><span>Contado con Dto.:</span><strong id="rco">$0</strong></div><div class="rl"><span>Cada cuota:</span><strong id="rcu">$0</strong></div><div class="rl"><span>Cuotas valor hoy:</span><strong id="rvp">$0</strong></div><div class="rb" id="rve">Ingresa un precio para comparar</div></div><div class="r2"><button class="btn bb" onclick="saveCuo()">💾 Guardar</button><button class="btn bgh" onclick="copyCuo()">📋 Copiar</button></div><button class="btn bg" onclick="waCuo()">📲 Enviar por WhatsApp</button><ul id="cl"></ul></div></div>
-<div id="p-s" class="pnl"><div class="crd"><h3>🛒 Changuito + Tope Reintegro</h3><div class="r2"><div><label>Producto</label><input type="text" id="sn" placeholder="Yerba / Aceite"></div><div><label>Precio ($)</label><input type="number" id="sp" placeholder="4500"></div></div><button class="btn bb" onclick="addS()">➕ Agregar</button><ul id="sl"></ul><div class="r2"><div><label>% Reintegro</label><input type="number" id="spr" value="30" oninput="cSup()"></div><div><label>Tope Reintegro ($)</label><input type="number" id="sto" value="15000" oninput="cSup()"></div></div><div class="res"><div class="rl"><span>Subtotal:</span><strong id="ssu">$0</strong></div><div class="rl"><span>Compra óptima p/ tope:</span><strong id="sop">$50.000</strong></div><div class="rl"><span>Reintegro aplicado:</span><strong id="sre">$0</strong></div><div class="rb">Total Final: <span id="sfi">$0</span></div></div><div class="r2"><button class="btn bg" onclick="waSup()">📲 WhatsApp</button><button class="btn bgh" onclick="clrS()">🗑 Vaciar</button></div></div></div>
-<div id="p-d" class="pnl"><div class="crd"><h3>💱 Conversor Multidólar</h3><div class="r2"><div><label>Monto</label><input type="number" id="dm" value="100" oninput="cDol()"></div><div><label>Convertir</label><select id="dd" onchange="cDol()"><option value="u2a">USD → ARS</option><option value="a2u">ARS → USD</option></select></div></div><div class="res" id="dr"></div></div></div>
-</div><div class="tst" id="tst"></div><div class="mbg" id="mdl"><div class="mdl"><h3>🔒 Activación RindeCompras AR</h3><p style="font-size:13px;color:var(--mut);margin-top:6px">Código de dispositivo:</p><div class="cod">RC-AR-8492</div><input type="text" id="linp" placeholder="Ingresa clave PRO"><button class="btn bg" onclick="actPro()">✅ Activar</button><button class="btn bgh" onclick="mOpen(0)">Volver</button></div></div>
-<script>
-const H="https:/"+"/";let R={of:1050,bl:1220,mp:1180,cc:1195,tj:1680},S=JSON.parse(localStorage.getItem("rcs")||"[]"),C=JSON.parse(localStorage.getItem("rcc")||"[]");
-const F=n=>"$"+Math.round(n).toLocaleString("es-AR"),$=id=>document.getElementById(id);
-function toast(m){const t=$("tst");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
-function copyText(txt){if(navigator.clipboard)navigator.clipboard.writeText(txt).catch(()=>{});const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta)}
-function openWA(txt){copyText(txt);toast("Copiado — abriendo WhatsApp...");window.location.href=H+"wa.me/?text="+encodeURIComponent(txt)}
-function tab(k,b){document.querySelectorAll(".pnl").forEach(x=>x.classList.remove("on"));document.querySelectorAll(".tbtn").forEach(x=>x.classList.remove("on"));$("p-"+k).classList.add("on");b.classList.add("on")}
-async function getRates(){try{const d=await(await fetch(H+"https://dolarapi.com")).json();d.forEach(x=>{if(x.casa=="oficial")R.of=x.venta;if(x.casa=="blue")R.bl=x.venta;if(x.casa=="bolsa")R.mp=x.venta;if(x.casa=="contadoconliqui")R.cc=x.venta;if(x.casa=="tarjeta")R.tj=x.venta});$("r-of").textContent=F(R.of);$("r-bl").textContent=F(R.bl);$("r-mp").textContent=F(R.mp);$("r-cc").textContent=F(R.cc);$("r-tj").textContent=F(R.tj)}catch(e){}cDol()}
-function getCuoMsg(){return"🇦🇷 RindeCompras AR ("+($("cn").value.trim()||"Compra")+")\nLista: "+F(+$("cp").value||0)+"\nContado: "+$("rco").textContent+"\n"+$("cc").value+" cuotas de "+$("rcu").textContent+" (VP: "+$("rvp").textContent+")\n"+$("rve").textContent}
-function cCuo(){const p=+$("cp").value||0,n=+$("cc").value||1,d=+$("cd").value||0,i=(+$("ci").value||0)/100;if(!p){$("rco").textContent="$0";$("rcu").textContent="$0";$("rvp").textContent="$0";$("rve").textContent="Ingresa un precio para comparar";return}const co=p*(1-d/100),cu=p/n;let vp=0;for(let k=1;k<=n;k++)vp+=cu/Math.pow(1+i,k);$("rco").textContent=F(co);$("rcu").textContent=F(cu);$("rvp").textContent=F(vp);$("rve").textContent=vp<co?"✅ Conviene en "+n+" cuotas (ahorras "+F(co-vp)+")":"💵 Conviene Contado (ahorras "+F(vp-co)+")"}
-function saveCuo(){if(!(+$("cp").value||0)){toast("Ingresa un precio");return}C.unshift({id:Date.now(),nom:$("cn").value.trim()||"Simulación "+(C.length+1),res:$("rve").textContent});localStorage.setItem("rcc",JSON.stringify(C));$("cn").value="";renderCuo();toast("✅ Guardado")}
-function delCuo(id){C=C.filter(x=>x.id!==id);localStorage.setItem("rcc",JSON.stringify(C));renderCuo();toast("🗑 Eliminado")}
-function renderCuo(){$("cl").innerHTML=C.map(x=>`<li><div><strong>${x.nom}</strong><br><span style="color:#34d399">${x.res}</span></div><button class="del" onclick="delCuo(${x.id})">✕</button></li>`).join("")}
-function copyCuo(){if(!(+$("cp").value||0)){toast("Ingresa un precio");return}copyText(getCuoMsg());toast("📋 Copiado")}
-function waCuo(){if(!(+$("cp").value||0)){toast("Ingresa un precio");return}openWA(getCuoMsg())}
-function addS(){const p=+$("sp").value||0;if(!p)return;S.push({id:Date.now(),n:$("sn").value.trim()||"Producto",p});localStorage.setItem("rcs",JSON.stringify(S));$("sn").value="";$("sp").value="";rSup();toast("➕ Agregado")}
-function delS(id){S=S.filter(x=>x.id!==id);localStorage.setItem("rcs",JSON.stringify(S));rSup();toast("🗑 Borrado")}
-function clrS(){S=[];localStorage.setItem("rcs","[]");rSup();toast("Changuito vacío")}
-function rSup(){$("sl").innerHTML=S.map(x=>`<li><span>${x.n} — <strong>${F(x.p)}</strong></span><button class="del" onclick="delS(${x.id})">✕</button></li>`).join("");cSup()}
-function cSup(){const sub=S.reduce((a,b)=>a+b.p,0),pr=(+$("spr").value||0)/100,tp=+$("sto").value||0,re=Math.min(sub*pr,tp);$("ssu").textContent=F(sub);$("sop").textContent=F(pr>0?tp/pr:0);$("sre").textContent=F(re);$("sfi").textContent=F(sub-re)}
-function waSup(){const l=S.map(x=>"• "+x.n+": "+F(x.p)).join("\n");openWA("🛒 Changuito RindeCompras AR\n"+l+"\nSubtotal: "+$("ssu").textContent+"\nReintegro: "+$("sre").textContent+"\nTotal Final: "+$("sfi").textContent)}
-function cDol(){const m=+$("dm").value||0,u=$("dd").value=="u2a";$("dr").innerHTML=[["Oficial",R.of],["Blue",R.bl],["MEP",R.mp],["CCL",R.cc],["Tarjeta",R.tj]].map(([l,v])=>`<div class="rl"><span>${l} (${F(v)}):</span><strong>${u?F(m*v):"US$ "+(m/v).toFixed(2)}</strong></div>`).join("")}
-function mOpen(o){$("mdl").classList.toggle("on",!!o)}
-function actPro(){if($("linp").value.trim().length>=4){localStorage.setItem("rcp","1");$("bdg").textContent="⭐ PRO";mOpen(0);toast("⭐ Activada")}}
-if(localStorage.getItem("rcp")=="1")$("bdg").textContent="⭐ PRO";renderCuo();rSup();getRates();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RindeCompras AR</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0c4a6e">
+  <link rel="icon" href="favicon.ico">
+  <link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+  <div id="lockScreen" class="lock-screen hidden">
+    <div class="card" style="width:100%;max-width:420px;text-align:center;">
+      <h2 id="lockTitle" style="color:#38bdf8;margin:0 0 6px;">🔒 Activación de Licencia</h2>
+      <p style="color:#cbd5e1;font-size:0.88rem;margin:0 0 8px;"><strong>RindeCompras AR</strong><br>1. Envía tu código único por WhatsApp:</p>
+      <div class="dev-badge" id="deviceIdDisplay">DEV-000000</div>
+      <button class="btn-wa" onclick="pedirActivacionWhatsApp()">📲 Solicitar Activación por WhatsApp</button>
+      <div style="font-size:0.8rem;color:#94a3b8;margin:8px 0 12px;">WhatsApp Ventas: <strong style="color:#7dd3fc;">+58 414-8484882</strong></div>
+      <div class="row">
+        <input type="text" id="licenseInput" placeholder="Pega tu clave aquí..." />
+        <button class="btn-sm" style="height:44px;" onclick="pegarClave()">📋 Pegar</button>
+      </div>
+      <button class="btn-primary" onclick="activarLicencia()">✅ Activar Aplicación</button>
+      <button id="btnVolverPrueba" class="btn-sm hidden" style="margin-top:10px;background:transparent;color:#94a3b8;text-decoration:underline;" onclick="cerrarModalActivacion()">← Volver a mi prueba gratuita</button>
+    </div>
+  </div>
+
+  <div id="trialBanner" class="trial-banner hidden">
+    <span id="trialText">🎁 Prueba gratis activa</span>
+    <button class="btn-activate-sm" onclick="abrirModalActivacion()">🔑 Activar</button>
+  </div>
+
+  <div class="header">
+    <div class="header-top">
+      <span class="brand">🇦🇷 RindeCompras AR</span>
+      <button class="btn-sm" onclick="actualizarCotizaciones(true)">↻ Dólar Vivo</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtn1" onclick="verTab(1)">🧾 Cuotas/Presu</button>
+      <button class="tab-btn" id="tabBtn2" onclick="verTab(2)">🛒 Súper/Topes</button>
+      <button class="tab-btn" id="tabBtn3" onclick="verTab(3)">💱 Multidólar</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="tab1">
+      <div class="card">
+        <h3>🧾 Presupuesto: Contado vs. Cuotas</h3>
+        <input type="text" id="pNombre" placeholder="Producto o servicio (ej. Mano de obra, Repuesto)" />
+        <div class="row">
+          <input type="number" id="pPrecio" step="0.01" placeholder="Precio lista ($ ARS)" />
+          <input type="number" id="pCant" value="1" min="1" placeholder="Cant." />
+        </div>
+        <button class="btn-primary" onclick="agregarPresu()">➕ Agregar al presupuesto</button>
+        <div id="listaPresu" style="margin-top:10px;"></div>
+        <div class="row" style="margin-top:10px;">
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">Dto. Contado/Transf (%)</label>
+            <input type="number" id="dtoContado" value="10" min="0" max="90" oninput="renderPresu()" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">Recargo Financiación (%)</label>
+            <input type="number" id="recargoCuotas" value="25" min="0" max="300" oninput="renderPresu()" />
+          </div>
+        </div>
+        <div class="summary-box" id="resumenPresu"></div>
+        <button class="btn-wa" onclick="enviarPresuWhatsApp()">📲 Enviar Presupuesto por WhatsApp</button>
+        <button class="btn-sm" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="limpiarPresu()">🗑️ Limpiar lista</button>
+      </div>
+    </div>
+
+    <div id="tab2" class="hidden">
+      <div class="card">
+        <h3>🛒 Lista Súper + Tope Reintegro</h3>
+        <div class="row">
+          <input type="text" id="sNombre" placeholder="Producto (ej. Aceite, Yerba)" />
+          <input type="number" id="sPrecio" step="0.01" placeholder="Precio ($ ARS)" />
+        </div>
+        <button class="btn-primary" onclick="agregarSuper()">➕ Sumar a la lista</button>
+        <div id="listaSuper" style="margin-top:10px;"></div>
+        <div class="row" style="margin-top:10px;">
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">% Promo Banco/Billetera</label>
+            <input type="number" id="promoPct" value="30" min="0" max="100" oninput="renderSuper()" />
+          </div>
+          <div style="flex:1;">
+            <label style="font-size:0.75rem;color:#94a3b8;">Tope Reintegro ($ ARS)</label>
+            <input type="number" id="promoTope" value="15000" min="0" oninput="renderSuper()" />
+          </div>
+        </div>
+        <div class="summary-box" id="resumenSuper"></div>
+        <button class="btn-sm" style="width:100%;margin-top:8px;background:#7f1d1d;" onclick="limpiarSuper()">🗑️ Vaciar lista</button>
+      </div>
+    </div>
+
+    <div id="tab3" class="hidden">
+      <div class="card">
+        <h3>💱 Conversor Multidólar Argentina</h3>
+        <div class="row">
+          <input type="number" id="montoConv" value="100" step="0.01" oninput="renderConversor()" />
+          <select id="tipoConv" onchange="renderConversor()">
+            <option value="USD_ARS">Dólares (USD) → Pesos (ARS)</option>
+            <option value="ARS_USD">Pesos (ARS) → Dólares (USD)</option>
+          </select>
+        </div>
+        <div class="rate-grid" id="gridTasas"></div>
+        <p id="fechaTasas" style="font-size:0.75rem;color:#94a3b8;margin:10px 0 0;text-align:center;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+</body>
+</html>
