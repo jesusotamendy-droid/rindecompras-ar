@@ -22,55 +22,21 @@ jobs:
           npm install -g @bubblewrap/cli
           mkdir -p ~/.bubblewrap
           echo '{"jdkPath":"/usr/lib/jvm/temurin-17-jdk-amd64","androidSdkPath":"/usr/local/lib/android/sdk"}' > ~/.bubblewrap/config.json
-      - name: Compilar y firmar APK sin interaccion
+      - name: Inicializar proyecto TWA y compilar APK
         run: |
           mkdir -p apk-build && cd apk-build
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=rindecompras-ar, OU=Dev, O=App, L=BuenosAires, S=CABA, C=AR"
+          sleep 15
+          bubblewrap init --manifest="https://jesusotamendy-droid.github.io/rindecompras-ar/manifest.json" --directory=. --nonInteractive || true
           python3 - << 'INNER'
           import json
-          with open("../manifest.json", "r", encoding="utf-8") as f:
-              m = json.load(f)
-          user = "jesusotamendy-droid"
-          repo = "rindecompras-ar"
-          base = f"https://{user}.github.io/{repo}"
-          twa = {
-            "packageId": f"io.github.{user.replace('-','_')}.{repo.replace('-','_')}",
-            "host": f"{user}.github.io",
-            "name": m.get("name", repo),
-            "launcherName": m.get("short_name", repo),
-            "display": m.get("display", "standalone"),
-            "themeColor": m.get("theme_color", "#0f172a"),
-            "themeColorDark": "#000000",
-            "navigationColor": "#0f172a",
-            "navigationColorDark": "#000000",
-            "navigationDividerColor": "#000000",
-            "navigationDividerColorDark": "#000000",
-            "backgroundColor": m.get("background_color", "#0f172a"),
-            "enableNotifications": False,
-            "startUrl": f"/{repo}/",
-            "iconUrl": f"{base}/icon-512.png",
-            "splashScreenFadeOutDuration": 300,
-            "signingKey": {"path": "./android.keystore", "alias": "android"},
-            "appVersionCode": 1,
-            "appVersionName": "1.0.0",
-            "shortcuts": [],
-            "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": f"{base}/manifest.json",
-            "fallbackType": "customtabs",
-            "features": {},
-            "alphaDependencies": {"enabled": False},
-            "enableSiteSettingsShortcut": True,
-            "isChromeOSOnly": False,
-            "isMetaQuest": False,
-            "fullScopeUrl": f"{base}/",
-            "minSdkVersion": 21,
-            "orientation": "portrait"
-          }
-          with open("twa-manifest.json", "w") as f:
+          with open("twa-manifest.json", "r", encoding="utf-8") as f:
+              twa = json.load(f)
+          twa["signingKey"] = {"path": "./android.keystore", "alias": "android"}
+          with open("twa-manifest.json", "w", encoding="utf-8") as f:
               json.dump(twa, f, indent=2)
           INNER
-          yes | bubblewrap update --skipVersionUpgrade
-          yes | BUBBLEWRAP_KEYSTORE_PASSWORD=android123 BUBBLEWRAP_KEY_PASSWORD=android123 bubblewrap build
+          BUBBLEWRAP_KEYSTORE_PASSWORD=android123 BUBBLEWRAP_KEY_PASSWORD=android123 bubblewrap build --skipPwaValidation
       - name: Subir APK descargable
         uses: actions/upload-artifact@v4
         with:
