@@ -28,7 +28,7 @@ jobs:
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=RindeComprasAR, OU=Dev, O=RindeCompras, L=BuenosAires, S=CABA, C=AR"
           python3 - << 'PY'
           import json, urllib.request
-          url = "https://github.io"
+          url = "https://jesusotamendy-droid.github.io/rindecompras-ar/manifest.json"
           m = json.loads(urllib.request.urlopen(url).read().decode())
           twa = {
             "packageId": "io.github.jesusotamendy_droid.rindecompras_ar",
@@ -45,7 +45,7 @@ jobs:
             "backgroundColor": m.get("background_color", "#0f172a"),
             "enableNotifications": False,
             "startUrl": "/rindecompras-ar/",
-            "iconUrl": "https://github.io",
+            "iconUrl": "https://jesusotamendy-droid.github.io/rindecompras-ar/icon-512.png",
             "splashScreenFadeOutDuration": 300,
             "signingKey": {"path": "./android.keystore", "alias": "android"},
             "appVersionCode": 1,
@@ -59,7 +59,7 @@ jobs:
             "enableSiteSettingsShortcut": True,
             "isChromeOSOnly": False,
             "isMetaQuest": False,
-            "fullScopeUrl": "https://github.io",
+            "fullScopeUrl": "https://jesusotamendy-droid.github.io/rindecompras-ar/",
             "minSdkVersion": 21,
             "orientation": "portrait"
           }
