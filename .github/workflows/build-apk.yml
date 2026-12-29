@@ -1,10 +1,13 @@
-name: Generar APK PWA Automatico
+name: Generar APK Automatico
 on:
   push:
     branches: [ main ]
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,16 +17,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Configurar Bubblewrap con Android SDK preinstalado
+      - name: Instalar Bubblewrap y configurar SDK
         run: |
           npm install -g @bubblewrap/cli
           mkdir -p ~/.bubblewrap
           echo '{"jdkPath":"/usr/lib/jvm/temurin-17-jdk-amd64","androidSdkPath":"/usr/local/lib/android/sdk"}' > ~/.bubblewrap/config.json
-      - name: Generar Keystore y compilar APK
+      - name: Compilar y firmar APK sin interaccion
         run: |
           mkdir -p apk-build && cd apk-build
-          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=RindeComprasAR, OU=Dev, O=RindeCompras, L=BuenosAires, S=CABA, C=AR"
-          python3 - << 'PY'
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=rindecompras-ar, OU=Dev, O=App, L=BuenosAires, S=CABA, C=AR"
+          python3 - << 'INNER'
           import json
           with open("../manifest.json", "r", encoding="utf-8") as f:
               m = json.load(f)
@@ -33,8 +36,8 @@ jobs:
           twa = {
             "packageId": f"io.github.{user.replace('-','_')}.{repo.replace('-','_')}",
             "host": f"{user}.github.io",
-            "name": m.get("name", "RindeCompras AR"),
-            "launcherName": m.get("short_name", "RindeCompras"),
+            "name": m.get("name", repo),
+            "launcherName": m.get("short_name", repo),
             "display": m.get("display", "standalone"),
             "themeColor": m.get("theme_color", "#0f172a"),
             "themeColorDark": "#000000",
@@ -65,10 +68,10 @@ jobs:
           }
           with open("twa-manifest.json", "w") as f:
               json.dump(twa, f, indent=2)
-          PY
-          bubblewrap update --skipVersionUpgrade
-          BUBBLEWRAP_KEYSTORE_PASSWORD=android123 BUBBLEWRAP_KEY_PASSWORD=android123 bubblewrap build
-      - name: Subir APK como artefacto descargable
+          INNER
+          yes | bubblewrap update --skipVersionUpgrade
+          yes | BUBBLEWRAP_KEYSTORE_PASSWORD=android123 BUBBLEWRAP_KEY_PASSWORD=android123 bubblewrap build
+      - name: Subir APK descargable
         uses: actions/upload-artifact@v4
         with:
           name: rindecompras-ar-apk
