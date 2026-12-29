@@ -1,43 +1,36 @@
-const CACHE_NAME = 'rc-ar-v1';
+const CACHE_NAME = "rc-ar-v3";
 const ASSETS = [
-  './',
-  './index.html',
-  './app.js',
-  './security.js',
-  './logic.js',
-  './ui.js',
-  './styles.css',
-  './manifest.json',
-  'https://cdn-icons-png.flaticon.com/512/2830/2830284.png'
+  "./",
+  "./index.html",
+  "./app.js",
+  "./security.js",
+  "./logic.js",
+  "./ui.js",
+  "./styles.css",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./favicon.ico"
 ];
 
-// Install: Cache local assets
-self.addEventListener('install', (event) => {
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
 });
 
-// Activate: Cleanup old caches
-self.addEventListener('activate', (event) => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      );
-    })
+    caches.keys().then((keys) => Promise.all(
+      keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+    )).then(() => self.clients.claim())
   );
 });
 
-// Fetch: Strategy - Cache First, then Network (for local assets)
-// For API calls (dolarapi), we use Network First or Fallback to Cache
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-
-  // Handle DolarApi specifically: Network First, fallback to cached rates if possible
-  if (url.hostname === 'dolarapi.com') {
+  if (url.hostname === "dolarapi.com") {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
@@ -49,11 +42,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-
-  // Default: Cache First for assets
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
-    })
+    caches.match(event.request).then((response) => response || fetch(event.request))
   );
 });

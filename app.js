@@ -72,7 +72,7 @@ window.limpiarPresu = () => {
   }
 };
 
-function renderizarPresupuesto() {
+window.renderPresu = function renderizarPresupuesto() {
   UI.renderPresu(presu, tasas, parseFloat(document.getElementById("dtoContado").value || "0"), parseFloat(document.getElementById("recargoCuotas").value || "0"));
   const dto = parseFloat(document.getElementById("dtoContado").value || "0");
   const rec = parseFloat(document.getElementById("recargoCuotas").value || "0");
