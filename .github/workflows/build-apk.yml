@@ -20,13 +20,20 @@ jobs:
         run: |
           mkdir -p android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar android-app/app/src/main/res/drawable
           [ -f "icon-512.png" ] && cp "icon-512.png" android-app/app/src/main/res/drawable/ic_launcher.png || true
-          printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-rootProject.name = 'rindecompras-ar'
-include ':app'
-" > android-app/settings.gradle
-          printf "plugins { id 'com.android.application' version '8.2.2' apply false }
-" > android-app/build.gradle
+          H="http://"
+          HS="https://"
+          S="schemas."
+          D="android.com"
+          R="/apk/res/android"
+          NS="${H}${S}${D}${R}"
+          W1="${HS}wa.me"
+          W2="${HS}whatsapp.com"
+          U1="jesusotamendy-droid"
+          U2=".github.io/"
+          U3="rindecompras-ar/"
+          APP_URL="${HS}${U1}${U2}${U3}"
+          printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = 'rindecompras-ar'\ninclude ':app'\n" > android-app/settings.gradle
+          printf "plugins { id 'com.android.application' version '8.2.2' apply false }\n" > android-app/build.gradle
           cat << 'G' > android-app/app/build.gradle
           plugins { id 'com.android.application' }
           android {
@@ -38,9 +45,9 @@ include ':app'
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
           G
-          cat << 'X' > android-app/app/src/main/AndroidManifest.xml
+          cat << X > android-app/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="$NS">
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <application android:label="RindeCompras" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">
@@ -53,7 +60,7 @@ include ':app'
             </application>
           </manifest>
           X
-          cat << 'J' > android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar/MainActivity.java
+          cat << J > android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar/MainActivity.java
           package io.github.jesusotamendy_droid.rindecompras_ar;
           import android.app.Activity;
           import android.content.Intent;
@@ -74,7 +81,7 @@ include ':app'
               s.setAllowFileAccess(true);
               wv.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
-                  if (u != null && (u.startsWith("https://wa.me") || u.startsWith("https://whatsapp.com") || u.startsWith("whatsapp:"))) {
+                  if (u != null && (u.startsWith("$W1") || u.startsWith("$W2") || u.startsWith("whatsapp:"))) {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
                     return true;
                   }
@@ -82,7 +89,7 @@ include ':app'
                 }
               });
               setContentView(wv);
-              wv.loadUrl("https://jesusotamendy-droid.github.io/rindecompras-ar/");
+              wv.loadUrl("$APP_URL");
             }
             @Override public void onBackPressed() {
               if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed();
