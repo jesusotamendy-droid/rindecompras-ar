@@ -40,7 +40,7 @@ include ':app'
           G
           cat << 'X' > android-app/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://https://android.com">
+          <manifest xmlns:android="http://android.com">
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <application android:label="RindeCompras" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">
@@ -74,7 +74,7 @@ include ':app'
               s.setAllowFileAccess(true);
               wv.setWebViewClient(new WebViewClient() {
                 @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
-                  if (u != null && (u.startsWith("https://wa.me") || u.startsWith("https://https://whatsapp.com") || u.startsWith("whatsapp:"))) {
+                  if (u != null && (u.startsWith("https://wa.me") || u.startsWith("https://whatsapp.com") || u.startsWith("whatsapp:"))) {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
                     return true;
                   }
