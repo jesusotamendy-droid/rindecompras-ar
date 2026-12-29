@@ -14,25 +14,25 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Configurar Android SDK y Bubblewrap
+      - name: Configurar Bubblewrap con Android SDK preinstalado
         run: |
           npm install -g @bubblewrap/cli
-          mkdir -p ~/.bubblewrap/android_sdk
-          yes | sdkmanager --sdk_root=$HOME/.bubblewrap/android_sdk "build-tools;34.0.0" "platforms;android-34"
-          cat << 'CFG' > ~/.bubblewrap/config.json
-          {"jdkPath":"/usr/lib/jvm/temurin-17-jdk-amd64","androidSdkPath":"/home/runner/.bubblewrap/android_sdk"}
-          CFG
+          mkdir -p ~/.bubblewrap
+          echo '{"jdkPath":"/usr/lib/jvm/temurin-17-jdk-amd64","androidSdkPath":"/usr/local/lib/android/sdk"}' > ~/.bubblewrap/config.json
       - name: Generar Keystore y compilar APK
         run: |
           mkdir -p apk-build && cd apk-build
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=RindeComprasAR, OU=Dev, O=RindeCompras, L=BuenosAires, S=CABA, C=AR"
           python3 - << 'PY'
-          import json, urllib.request
-          url = "https://jesusotamendy-droid.github.io/rindecompras-ar/manifest.json"
-          m = json.loads(urllib.request.urlopen(url).read().decode())
+          import json
+          with open("../manifest.json", "r", encoding="utf-8") as f:
+              m = json.load(f)
+          user = "jesusotamendy-droid"
+          repo = "rindecompras-ar"
+          base = f"https://{user}.github.io/{repo}"
           twa = {
-            "packageId": "io.github.jesusotamendy_droid.rindecompras_ar",
-            "host": "jesusotamendy-droid.github.io",
+            "packageId": f"io.github.{user.replace('-','_')}.{repo.replace('-','_')}",
+            "host": f"{user}.github.io",
             "name": m.get("name", "RindeCompras AR"),
             "launcherName": m.get("short_name", "RindeCompras"),
             "display": m.get("display", "standalone"),
@@ -44,22 +44,22 @@ jobs:
             "navigationDividerColorDark": "#000000",
             "backgroundColor": m.get("background_color", "#0f172a"),
             "enableNotifications": False,
-            "startUrl": "/rindecompras-ar/",
-            "iconUrl": "https://jesusotamendy-droid.github.io/rindecompras-ar/icon-512.png",
+            "startUrl": f"/{repo}/",
+            "iconUrl": f"{base}/icon-512.png",
             "splashScreenFadeOutDuration": 300,
             "signingKey": {"path": "./android.keystore", "alias": "android"},
             "appVersionCode": 1,
             "appVersionName": "1.0.0",
             "shortcuts": [],
             "generatorApp": "bubblewrap-cli",
-            "webManifestUrl": url,
+            "webManifestUrl": f"{base}/manifest.json",
             "fallbackType": "customtabs",
             "features": {},
             "alphaDependencies": {"enabled": False},
             "enableSiteSettingsShortcut": True,
             "isChromeOSOnly": False,
             "isMetaQuest": False,
-            "fullScopeUrl": "https://jesusotamendy-droid.github.io/rindecompras-ar/",
+            "fullScopeUrl": f"{base}/",
             "minSdkVersion": 21,
             "orientation": "portrait"
           }
