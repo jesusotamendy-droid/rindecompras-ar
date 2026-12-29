@@ -7,7 +7,7 @@ const TRIAL_DIAS = 3;
 
 let presu = JSON.parse(localStorage.getItem("rc_presu") || "[]");
 let superLista = JSON.parse(localStorage.getItem("rc_super") || "[]");
-let tasas = JSON.parse(localStorage.getItem("rc_tasas") || '{"blue":1250,"oficial":1080,"mep":1220,"tarjeta":1404,"cripto":1245,"brl":215}');
+let tasas = JSON.parse(localStorage.getItem("rc_tasas") || '{"blue":1250,"oficial":1080,"mep":1220,"tarjeta":1404,"cripto":1245,"ccl":1235}');
 let fechaTasas = localStorage.getItem("rc_fecha_tasas") || "Referencia local offline";
 
 window.verTab = function(n) {
@@ -146,6 +146,7 @@ window.actualizarCotizaciones = async (avisar) => {
       if (d.casa === "bolsa") tasas.mep = d.venta;
       if (d.casa === "tarjeta") tasas.tarjeta = d.venta;
       if (d.casa === "cripto") tasas.cripto = d.venta;
+      if (d.casa === "contadoconliqui") tasas.ccl = d.venta;
     });
     fechaTasas = "DolarApi en vivo (" + new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + ")";
     localStorage.setItem("rc_tasas", JSON.stringify(tasas));

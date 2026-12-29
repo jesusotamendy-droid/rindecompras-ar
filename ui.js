@@ -28,7 +28,7 @@ export function renderConversor(monto, modo, tasas, fecha) {
     ["Dólar MEP / Bolsa", tasas.mep],
     ["Dólar Tarjeta", tasas.tarjeta],
     ["Dólar Cripto (USDT)", tasas.cripto],
-    ["Real Brasileño (BRL)", tasas.brl],
+    ["Dólar CCL (Liqui)", tasas.ccl],
   ];
   pares.forEach(([nombre, val]) => {
     const res = modo === "USD_ARS" ? fmtARS(monto * val) : "US$ " + (val ? (monto / val).toFixed(2) : "0.00");
