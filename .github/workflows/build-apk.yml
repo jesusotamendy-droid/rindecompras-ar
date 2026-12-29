@@ -1,0 +1,27 @@
+name: Generar APK PWA Automatico
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Instalar Bubblewrap y compilar APK sin interaccion
+        run: |
+          npm install -g @bubblewrap/cli
+          mkdir -p apk-build && cd apk-build
+          yes "" | bubblewrap init --manifest="https://github.io" --directory=.
+          yes "" | bubblewrap build
+      - name: Subir APK como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: rindecompras-ar-apk
+          path: apk-build/app-release-signed.apk
