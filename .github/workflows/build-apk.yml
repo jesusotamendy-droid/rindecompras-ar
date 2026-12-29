@@ -27,7 +27,7 @@ jobs:
           R="/apk/res/android"
           NS="${H}${S}${D}${R}"
           W1="${HS}wa.me"
-          W2="${HS}whatsapp.com"
+          W2="${HS}https://whatsapp.com"
           U1="jesusotamendy-droid"
           U2=".github.io/"
           U3="rindecompras-ar/"
@@ -40,8 +40,7 @@ jobs:
             namespace 'io.github.jesusotamendy_droid.rindecompras_ar'
             compileSdk 34
             defaultConfig { applicationId 'io.github.jesusotamendy_droid.rindecompras_ar'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0.0' }
-            signingConfigs { release { storeFile file('release.keystore'); storePassword 'android123'; keyAlias 'android'; keyPassword 'android123' } }
-            buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+            buildTypes { release { minifyEnabled false } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
           G
@@ -98,6 +97,8 @@ jobs:
           J
           keytool -genkeypair -v -keystore android-app/app/release.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=RindeCompras, OU=Dev, O=App, L=BuenosAires, S=CABA, C=AR"
           cd android-app && gradle assembleRelease --no-daemon
+          $ANDROID_HOME/build-tools/34.0.0/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/aligned.apk
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks app/release.keystore --ks-pass pass:android123 --out app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/aligned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: rindecompras-ar-apk
