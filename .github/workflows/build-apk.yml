@@ -13,67 +13,34 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Generar proyecto Android nativo y compilar APK firmado
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+      - name: Compilar APK
         run: |
           mkdir -p android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar android-app/app/src/main/res/drawable
-          if [ -f "icon-512.png" ]; then cp "icon-512.png" android-app/app/src/main/res/drawable/ic_launcher.png; fi
-
-          cat << 'GRADLE' > android-app/settings.gradle
-          pluginManagement {
-            repositories { google(); mavenCentral(); gradlePluginPortal() }
-          }
-          dependencyResolutionManagement {
-            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-            repositories { google(); mavenCentral() }
-          }
-          rootProject.name = "rindecompras-ar"
-          include ':app'
-          GRADLE
-
-          cat << 'GRADLE' > android-app/build.gradle
-          plugins {
-            id 'com.android.application' version '8.2.2' apply false
-          }
-          GRADLE
-
-          cat << 'GRADLE' > android-app/app/build.gradle
-          plugins {
-            id 'com.android.application'
-          }
+          [ -f "icon-512.png" ] && cp "icon-512.png" android-app/app/src/main/res/drawable/ic_launcher.png || true
+          printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+rootProject.name = 'rindecompras-ar'
+include ':app'
+" > android-app/settings.gradle
+          printf "plugins { id 'com.android.application' version '8.2.2' apply false }
+" > android-app/build.gradle
+          cat << 'G' > android-app/app/build.gradle
+          plugins { id 'com.android.application' }
           android {
             namespace 'io.github.jesusotamendy_droid.rindecompras_ar'
             compileSdk 34
-            defaultConfig {
-              applicationId 'io.github.jesusotamendy_droid.rindecompras_ar'
-              minSdk 21
-              targetSdk 34
-              versionCode 1
-              versionName '1.0.0'
-            }
-            signingConfigs {
-              release {
-                storeFile file('release.keystore')
-                storePassword 'android123'
-                keyAlias 'android'
-                keyPassword 'android123'
-              }
-            }
-            buildTypes {
-              release {
-                minifyEnabled false
-                signingConfig signingConfigs.release
-              }
-            }
-            compileOptions {
-              sourceCompatibility JavaVersion.VERSION_17
-              targetCompatibility JavaVersion.VERSION_17
-            }
+            defaultConfig { applicationId 'io.github.jesusotamendy_droid.rindecompras_ar'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0.0' }
+            signingConfigs { release { storeFile file('release.keystore'); storePassword 'android123'; keyAlias 'android'; keyPassword 'android123' } }
+            buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
           }
-          GRADLE
-
-          cat << 'XML' > android-app/app/src/main/AndroidManifest.xml
+          G
+          cat << 'X' > android-app/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          <manifest xmlns:android="http://https://android.com">
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <application android:label="RindeCompras" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">
@@ -85,9 +52,8 @@ jobs:
               </activity>
             </application>
           </manifest>
-          XML
-
-          cat << 'JAVA' > android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar/MainActivity.java
+          X
+          cat << 'J' > android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar/MainActivity.java
           package io.github.jesusotamendy_droid.rindecompras_ar;
           import android.app.Activity;
           import android.content.Intent;
@@ -98,8 +64,7 @@ jobs:
           import android.webkit.WebViewClient;
           public class MainActivity extends Activity {
             private WebView wv;
-            @Override
-            protected void onCreate(Bundle b) {
+            @Override protected void onCreate(Bundle b) {
               super.onCreate(b);
               wv = new WebView(this);
               WebSettings s = wv.getSettings();
@@ -107,11 +72,9 @@ jobs:
               s.setDomStorageEnabled(true);
               s.setDatabaseEnabled(true);
               s.setAllowFileAccess(true);
-              s.setCacheMode(WebSettings.LOAD_DEFAULT);
               wv.setWebViewClient(new WebViewClient() {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView v, String u) {
-                  if (u != null && (u.startsWith("https://wa.me") || u.startsWith("https://whatsapp.com") || u.startsWith("whatsapp:"))) {
+                @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
+                  if (u != null && (u.startsWith("https://wa.me") || u.startsWith("https://https://whatsapp.com") || u.startsWith("whatsapp:"))) {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
                     return true;
                   }
@@ -121,19 +84,14 @@ jobs:
               setContentView(wv);
               wv.loadUrl("https://jesusotamendy-droid.github.io/rindecompras-ar/");
             }
-            @Override
-            public void onBackPressed() {
-              if (wv != null && wv.canGoBack()) wv.goBack();
-              else super.onBackPressed();
+            @Override public void onBackPressed() {
+              if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed();
             }
           }
-          JAVA
-
+          J
           keytool -genkeypair -v -keystore android-app/app/release.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=RindeCompras, OU=Dev, O=App, L=BuenosAires, S=CABA, C=AR"
           cd android-app && gradle assembleRelease --no-daemon
-
-      - name: Subir APK descargable
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: rindecompras-ar-apk
           path: android-app/app/build/outputs/apk/release/app-release.apk
