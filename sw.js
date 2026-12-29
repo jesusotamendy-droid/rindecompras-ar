@@ -1,4 +1,4 @@
-const CACHE_NAME = "rc-ar-v15";
+const CACHE_NAME = "rc-ar-v16";
 const ASSETS = [
   "./",
   "./index.html",
