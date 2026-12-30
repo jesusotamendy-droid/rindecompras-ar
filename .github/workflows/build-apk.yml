@@ -113,7 +113,7 @@ jobs:
                       }
                   });
                   setContentView(wv);
-                  wv.loadUrl("https://androidplatform.net");
+                  wv.loadUrl("https://appassets.androidplatform.net/assets/index.html");
               }
               @Override public void onBackPressed() {
                   if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed();
