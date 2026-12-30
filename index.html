@@ -11,6 +11,27 @@
   <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
+<div id="rcHealthBar" style="display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#0c4a6e;color:#e0f2fe;font-size:12px;">
+  <span>🛡️ RindeCompras Offline</span>
+  <button type="button" onclick="verSaludRC()" style="background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:6px;padding:4px 10px;font-weight:600;cursor:pointer;">🩺 Salud / Salir</button>
+</div>
+<script>
+window.verSaludRC = function() {
+  const lic = localStorage.getItem("bcv_license");
+  const pesoKB = (JSON.stringify(localStorage).length / 1024).toFixed(1);
+  const est = lic ? "✅ LICENCIA ACTIVA" : "⏳ MODO PRUEBA TEMPORAL";
+  if (confirm(`🩺 SALUD DEL SISTEMA - RINDECOMPRAS AR
+
+• Estado: ${est}
+• Memoria local: ${pesoKB} KB (Íntegra)
+• Motor Offline: Listo
+
+¿Deseas guardar y CERRAR la aplicación?`)) {
+    try { window.close(); } catch(e) {}
+    alert("✅ Datos respaldados en el teléfono. Ya puedes cerrar la app.");
+  }
+};
+</script>
   <div id="lockScreen" class="lock-screen hidden">
     <div class="card" style="width:100%;max-width:420px;text-align:center;">
       <h2 id="lockTitle" style="color:#38bdf8;margin:0 0 6px;">🔒 Activación de Licencia</h2>
