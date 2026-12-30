@@ -37,6 +37,7 @@ jobs:
           W3="${HS}whatsapp.com"
 
           printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = 'rindecompras-ar'\ninclude ':app'\n" > android-app/settings.gradle
+          printf "android.useAndroidX=true\n" > android-app/gradle.properties
           printf "plugins { id 'com.android.application' version '8.2.2' apply false }\n" > android-app/build.gradle
 
           cat << 'G' > android-app/app/build.gradle
