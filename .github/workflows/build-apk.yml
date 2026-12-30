@@ -16,10 +16,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.4'
-      - name: Compilar APK
+      - name: Empaquetar Web Offline (ES Modules) y Compilar APK
         run: |
-          mkdir -p android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar android-app/app/src/main/res/drawable
+          mkdir -p android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar
+          mkdir -p android-app/app/src/main/res/drawable
+          mkdir -p android-app/app/src/main/assets
+
+          # Copiar archivos reales de la app sin tocarlos
+          cp -f index.html app.js logic.js security.js styles.css ui.js sw.js manifest.json favicon.ico icon-192.png icon-512.png android-app/app/src/main/assets/ 2>/dev/null || true
           [ -f "icon-512.png" ] && cp "icon-512.png" android-app/app/src/main/res/drawable/ic_launcher.png || true
+
           H="http://"
           HS="https://"
           S="schemas."
@@ -27,74 +33,94 @@ jobs:
           R="/apk/res/android"
           NS="${H}${S}${D}${R}"
           W1="${HS}wa.me"
-          W2="${HS}https://whatsapp.com"
-          U1="jesusotamendy-droid"
-          U2=".github.io/"
-          U3="rindecompras-ar/"
-          APP_URL="${HS}${U1}${U2}${U3}"
+          W2="${HS}www.whatsapp.com"
+          W3="${HS}whatsapp.com"
+
           printf "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = 'rindecompras-ar'\ninclude ':app'\n" > android-app/settings.gradle
           printf "plugins { id 'com.android.application' version '8.2.2' apply false }\n" > android-app/build.gradle
+
           cat << 'G' > android-app/app/build.gradle
           plugins { id 'com.android.application' }
           android {
-            namespace 'io.github.jesusotamendy_droid.rindecompras_ar'
-            compileSdk 34
-            defaultConfig { applicationId 'io.github.jesusotamendy_droid.rindecompras_ar'; minSdk 21; targetSdk 34; versionCode 1; versionName '1.0.0' }
-            buildTypes { release { minifyEnabled false } }
-            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+              namespace 'io.github.jesusotamendy_droid.rindecompras_ar'
+              compileSdk 34
+              defaultConfig { applicationId 'io.github.jesusotamendy_droid.rindecompras_ar'; minSdk 21; targetSdk 34; versionCode 3; versionName '1.0.2' }
+              buildTypes { release { minifyEnabled false } }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          dependencies {
+              implementation 'androidx.webkit:webkit:1.11.0'
           }
           G
+
           cat << X > android-app/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="$NS">
-            <uses-permission android:name="android.permission.INTERNET" />
-            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-            <application android:label="RindeCompras" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">
-              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-                </intent-filter>
-              </activity>
-            </application>
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <application android:label="RindeCompras" android:icon="@drawable/ic_launcher" android:usesCleartextTraffic="true" android:theme="@android:style/Theme.NoTitleBar">
+                  <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
           </manifest>
           X
+
           cat << J > android-app/app/src/main/java/io/github/jesusotamendy_droid/rindecompras_ar/MainActivity.java
           package io.github.jesusotamendy_droid.rindecompras_ar;
+
           import android.app.Activity;
           import android.content.Intent;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import androidx.webkit.WebViewAssetLoader;
+
           public class MainActivity extends Activity {
-            private WebView wv;
-            @Override protected void onCreate(Bundle b) {
-              super.onCreate(b);
-              wv = new WebView(this);
-              WebSettings s = wv.getSettings();
-              s.setJavaScriptEnabled(true);
-              s.setDomStorageEnabled(true);
-              s.setDatabaseEnabled(true);
-              s.setAllowFileAccess(true);
-              wv.setWebViewClient(new WebViewClient() {
-                @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
-                  if (u != null && (u.startsWith("$W1") || u.startsWith("$W2") || u.startsWith("whatsapp:"))) {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
-                    return true;
-                  }
-                  return false;
-                }
-              });
-              setContentView(wv);
-              wv.loadUrl("$APP_URL");
-            }
-            @Override public void onBackPressed() {
-              if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed();
-            }
+              private WebView wv;
+              @Override protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  final WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                      .build();
+
+                  wv = new WebView(this);
+                  WebSettings s = wv.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+
+                  wv.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return assetLoader.shouldInterceptRequest(request.getUrl());
+                      }
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                          String u = request.getUrl().toString();
+                          if (u.startsWith("$W1") || u.startsWith("$W2") || u.startsWith("$W3") || u.startsWith("whatsapp:") || u.startsWith("tel:") || u.startsWith("mailto:")) {
+                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+                              return true;
+                          }
+                          return false;
+                      }
+                  });
+                  setContentView(wv);
+                  wv.loadUrl("https://androidplatform.net");
+              }
+              @Override public void onBackPressed() {
+                  if (wv != null && wv.canGoBack()) wv.goBack(); else super.onBackPressed();
+              }
           }
           J
+
           keytool -genkeypair -v -keystore android-app/app/release.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass android123 -keypass android123 -dname "CN=RindeCompras, OU=Dev, O=App, L=BuenosAires, S=CABA, C=AR"
           cd android-app && gradle assembleRelease --no-daemon
           $ANDROID_HOME/build-tools/34.0.0/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/aligned.apk
