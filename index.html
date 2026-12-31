@@ -34,10 +34,8 @@ window.verSaludRC = function() {
 • Motor Offline: Operativo`);
 };
 window.salirAppRC = function() {
-  if (confirm("¿Guardar datos y SALIR de RindeCompras AR?")) {
-    if (window.AndroidApp && AndroidApp.cerrar) { AndroidApp.cerrar(); }
-    else { try { window.close(); } catch(e) {} alert("✅ Datos respaldados. Ya puedes cerrar esta pestaña."); }
-  }
+  if (window.AndroidApp && typeof window.AndroidApp.cerrar === "function") { window.AndroidApp.cerrar(); return; }
+  if (confirm("¿Guardar datos y SALIR?")) { try { window.close(); } catch(e) {} alert("✅ Datos guardados. Ya puedes cerrar esta pestaña."); }
 };
 </script>
 
