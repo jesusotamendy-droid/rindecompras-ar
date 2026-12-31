@@ -2,6 +2,8 @@ name: Generar APK Automatico
 on:
   push:
     branches: [ main ]
+permissions:
+  contents: write
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -79,7 +81,8 @@ jobs:
           import android.os.Bundle;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebResourceResponse;
-          import android.webkit.WebSettings;
+          import android.webkit.JavascriptInterface;
+                  import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
           import androidx.webkit.WebViewAssetLoader;
@@ -114,6 +117,7 @@ jobs:
                       }
                   });
                   setContentView(wv);
+                  wv.addJavascriptInterface(new Object() { @JavascriptInterface public void cerrar() { finishAffinity(); } }, "AndroidApp");
                   wv.loadUrl("https://appassets.androidplatform.net/assets/index.html");
               }
               @Override public void onBackPressed() {
@@ -126,7 +130,9 @@ jobs:
           cd android-app && gradle assembleRelease --no-daemon
           $ANDROID_HOME/build-tools/34.0.0/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/aligned.apk
           $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks app/release.keystore --ks-pass pass:android123 --out app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/aligned.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rindecompras-ar-apk
-          path: android-app/app/build/outputs/apk/release/app-release.apk
+      - name: Publicar APK en Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v1.0.2 -y 2>/dev/null || true
+          gh release create v1.0.2 android-app/app/build/outputs/apk/release/app-release.apk --title "RindeCompras AR v1.0.2" --notes "APK 100% Offline"
