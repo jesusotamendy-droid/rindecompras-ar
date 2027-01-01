@@ -151,8 +151,10 @@ window.salirAppRC = function() {
 
 <script>
 window.compartirApp = function() {
-  const titulo = document.title || "App Comercial Pro";
-  const texto = "🚀 Te recomiendo *RindeCompras AR* (100% Offline, rapido y con 5 dias de prueba gratis).\n👉 Abre y pruebala gratis aqui: https://github.iorindecompras/\n🔑 Cuando quieras activar tu licencia escribeme: https://" + "wa.me/584148484882?text=" + encodeURIComponent("Hola! Estoy probando *RindeCompras AR* y quiero activar mi licencia.");
+  const titulo = "RindeCompras AR";
+  const texto = "🚀 Te recomiendo *" + titulo + "* (100% Offline, rapido y con 5 dias de prueba gratis).
+👉 Abre y pruebala gratis aqui: https://github.iorindecompras/
+🔑 Cuando quieras activar tu licencia escribeme: https://" + "wa.me/584148484882?text=" + encodeURIComponent("Hola! Estoy probando *" + titulo + "* y quiero activar mi licencia.");
   if (window.AndroidApp && typeof window.AndroidApp.compartirApp === "function") {
     window.AndroidApp.compartirApp(titulo, texto);
   } else if (navigator.share) {
