@@ -36,7 +36,7 @@ window.verSaludRC = function() {
 };
 window.salirAppRC = function() {
   if (window.AndroidApp && typeof window.AndroidApp.cerrar === "function") { window.AndroidApp.cerrar(); return; }
-  if (confirm("¿Guardar datos y SALIR?")) { try { window.close(); } catch(e) {} alert("✅ Datos guardados. Ya puedes cerrar esta pestaña."); }
+  if (confirm("¿Guardar datos y SALIR?")) { try { window.close(); } catch(e) {} window.location.href = "https://jesusotamendy-droid.github.io/apps-demo/"; }
 };
 </script>
 
@@ -153,15 +153,19 @@ window.salirAppRC = function() {
 window.compartirApp = function() {
   const titulo = "RindeCompras AR";
   const texto = "🚀 Te recomiendo *" + titulo + "* (100% Offline, rapido y con 5 dias de prueba gratis).
-👉 Abre y pruebala gratis aqui: https://github.iorindecompras/
+👉 Abre y pruebala gratis aqui: https://jesusotamendy-droid.github.io/apps-demo/rindecompras/
 🔑 Cuando quieras activar tu licencia escribeme: https://" + "wa.me/584148484882?text=" + encodeURIComponent("Hola! Estoy probando *" + titulo + "* y quiero activar mi licencia.");
   if (window.AndroidApp && typeof window.AndroidApp.compartirApp === "function") {
     window.AndroidApp.compartirApp(titulo, texto);
-  } else if (navigator.share) {
-    navigator.share({ title: titulo, text: texto }).catch(() => {});
-  } else {
-    window.location.href = "https://" + "wa.me/?text=" + encodeURIComponent(texto);
+    return;
   }
+  if (navigator.share) {
+    navigator.share({ title: titulo, text: texto, url: "https://jesusotamendy-droid.github.io/apps-demo/rindecompras/" }).catch(() => {
+      window.location.href = "https://" + "wa.me/?text=" + encodeURIComponent(texto);
+    });
+    return;
+  }
+  window.location.href = "https://" + "wa.me/?text=" + encodeURIComponent(texto);
 };
 </script>
 
