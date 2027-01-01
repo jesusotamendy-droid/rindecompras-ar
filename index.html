@@ -20,6 +20,7 @@
   <div style="display:flex;gap:6px;">
     <button type="button" onclick="verSaludRC()" style="background:#0369a1;color:#fff;border:1px solid #7dd3fc;border-radius:6px;padding:4px 8px;font-weight:600;cursor:pointer;">🩺 Salud</button>
     <button type="button" onclick="salirAppRC()" style="background:#991b1b;color:#fff;border:1px solid #fca5a5;border-radius:6px;padding:4px 8px;font-weight:600;cursor:pointer;">🚪 Salir</button>
+    <button type="button" onclick="window.compartirApp()" style="background:#f59e0b;color:#451a03;border:none;border-radius:8px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;">🎁 Compartir</button>
   </div>
 </div>
 <script>
@@ -147,5 +148,20 @@ window.salirAppRC = function() {
       });
     }
   </script>
+
+<script>
+window.compartirApp = function() {
+  const titulo = document.title || "App Comercial Pro";
+  const texto = "🚀 Te recomiendo *" + titulo + "* (100% Offline, sin internet obligatorio y con 5 dias de prueba gratis).\n📲 Solicita tu instalador o clave de activacion aqui: https://" + "wa.me/584148484882?text=" + encodeURIComponent("Hola! Me recomendaron *" + titulo + "* y quiero probarla.");
+  if (window.AndroidApp && typeof window.AndroidApp.compartirApp === "function") {
+    window.AndroidApp.compartirApp(titulo, texto);
+  } else if (navigator.share) {
+    navigator.share({ title: titulo, text: texto }).catch(() => {});
+  } else {
+    window.location.href = "https://" + "wa.me/?text=" + encodeURIComponent(texto);
+  }
+};
+</script>
+
 </body>
 </html>

@@ -119,7 +119,8 @@ jobs:
                       }
                   });
                   setContentView(wv);
-                  wv.addJavascriptInterface(new Object() { @JavascriptInterface public void cerrar() { finishAffinity(); } }, "AndroidApp");
+                  wv.addJavascriptInterface(new Object() { @JavascriptInterface public void cerrar() { finishAffinity(); }
+                      @JavascriptInterface public void compartirApp(String titulo, String texto) { Intent send = new Intent(Intent.ACTION_SEND); send.setType("text/plain"); send.putExtra(Intent.EXTRA_SUBJECT, titulo); send.putExtra(Intent.EXTRA_TEXT, texto); startActivity(Intent.createChooser(send, "Compartir " + titulo)); } }, "AndroidApp");
                   wv.loadUrl("https://appassets.androidplatform.net/assets/index.html");
               }
               @Override public void onBackPressed() {
